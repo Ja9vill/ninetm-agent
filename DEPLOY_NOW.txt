@@ -1,0 +1,18 @@
+═══════════════════════════════════════════════════════════════
+    DEPLOY NINETM AGENT - COPY & PASTE THIS ENTIRE BLOCK
+═══════════════════════════════════════════════════════════════
+
+Open PowerShell, copy this ENTIRE block, paste it, and press Enter:
+
+cd $HOME\Documents ; New-Item -ItemType Directory -Force -Path "ninetm-agent" | Out-Null ; cd ninetm-agent ; git init ; git config user.name "ja9vill" ; git config user.email "ja9vill@users.noreply.github.com" ; Write-Host "`n📥 Downloading files..." -ForegroundColor Cyan ; Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ja9vill/claude-artifacts/main/index.html" -OutFile "index.html" -ErrorAction SilentlyContinue ; if (!(Test-Path "index.html")) { Write-Host "`n⚠️  Could not auto-download. Please:" -ForegroundColor Yellow ; Write-Host "   1. Open index.html from Claude's outputs" -ForegroundColor Yellow ; Write-Host "   2. Save it to: $PWD\index.html" -ForegroundColor Yellow ; Write-Host "   3. Press Enter to continue" -ForegroundColor Yellow ; Read-Host } ; '# NineTM Progress Agent
+
+Web-based progress reporting for Nine Talent Management.
+
+Live at: https://ja9vill.github.io/ninetm-agent/' | Out-File -FilePath "README.md" -Encoding UTF8 ; git add . ; git commit -m "Deploy NineTM Progress Agent" ; Write-Host "`n🌐 Creating GitHub repository..." -ForegroundColor Green ; gh repo create ninetm-agent --public --source=. --remote=origin --push ; Start-Sleep -Seconds 3 ; Write-Host "`n📄 Enabling GitHub Pages..." -ForegroundColor Green ; gh api repos/ja9vill/ninetm-agent/pages -X POST -f source[branch]=master -f source[path]=/ 2>$null ; Write-Host "`n✅ DONE! Your app will be live in 2-3 minutes at:" -ForegroundColor Green ; Write-Host "   https://ja9vill.github.io/ninetm-agent/`n" -ForegroundColor Cyan
+
+═══════════════════════════════════════════════════════════════
+
+THAT'S IT! Wait 2 minutes then visit:
+👉 https://ja9vill.github.io/ninetm-agent/
+
+═══════════════════════════════════════════════════════════════

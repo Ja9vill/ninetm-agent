@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NineTM Progress Agent</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        #root {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+        
+        .content {
+            padding: 1.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.agent {
+            background: #f3f4f6;
+            margin-right: 2rem;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: 2rem;
+        }
+        
+        .message.system {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            font-size: 0.875rem;
+        }
+        
+        .message.success {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+        }
+        
+        .message.error {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .input-group {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 12px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.2s;
+        }
+        
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #e5e7eb;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .menu-btn {
+            padding: 1rem;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .menu-btn:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+            transform: translateY(-2px);
+        }
+        
+        .menu-btn .emoji {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+        
+        .menu-btn .label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .code-block {
+            background: #1f2937;
+            color: #f3f4f6;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            margin: 0.5rem 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .question-item {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+        }
+        
+        .question-letter {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.125rem;
+        }
+        
+        .question-label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .option {
+            padding: 0.25rem 0;
+            color: #6b7280;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 1rem;
+            color: #6b7280;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .stat-card {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Configuration
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyJSSE6DhCkQufAngiqm8cwyVn_R0Kr_i9Dowmuc5UQOwXzc23maRGZpNo45e8kaOc/exec';
+        
+        const LANGUAGES = {
+            en: { name: 'English', emoji: '🇺🇸' },
+            tl: { name: 'Tagalog', emoji: '🇵🇭' },
+            ceb: { name: 'Bisaya', emoji: '🇵🇭' }
+        };
+
+        const ACTIONS = [
+            { id: 'submit', label: 'Submit Report', emoji: '📝' },
+            { id: 'dashboard', label: 'Dashboard', emoji: '📊' },
+            { id: 'monthly', label: 'Monthly Summary', emoji: '📅' },
+            { id: 'leaderboard', label: 'Leaderboard', emoji: '🏆' },
+            { id: 'profile', label: 'Profile Card', emoji: '👤' },
+            { id: 'propose_edit', label: 'Propose Edit', emoji: '✏️' },
+            { id: 'csv_export', label: 'Export CSV', emoji: '📥' },
+        ];
+
+        // API Helper
+        async function callAPI(operation, data) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ op: operation, ...data })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { ok: false, error: error.message };
+            }
+        }
+
+        // Main App Component
+        function App() {
+            const [session, setSession] = useState(null);
+            const [messages, setMessages] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [currentFlow, setCurrentFlow] = useState(null);
+            const [flowState, setFlowState] = useState({});
+
+            useEffect(() => {
+                // Check for stored session
+                const stored = sessionStorage.getItem('ninetm_session');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        setSession(parsed);
+                        addMessage('system', `Welcome back, ${parsed.name}!`);
+                        showLanguageAndMenu();
+                    } catch (e) {
+                        sessionStorage.removeItem('ninetm_session');
+                    }
+                }
+            }, []);
+
+            const addMessage = (type, content) => {
+                setMessages(prev => [...prev, { type, content, timestamp: Date.now() }]);
+            };
+
+            const showLanguageAndMenu = () => {
+                setCurrentFlow('menu');
+                addMessage('agent', 'Please select your preferred language:');
+            };
+
+            const handleLogin = async (poppo_id, password) => {
+                setLoading(true);
+                const result = await callAPI('auth', { poppo_id, password });
+                setLoading(false);
+
+                if (result.ok !== false && result.name) {
+                    const sessionData = {
+                        poppo_id,
+                        password, // In production, use session token
+                        name: result.name,
+                        position: result.position
+                    };
+                    setSession(sessionData);
+                    sessionStorage.setItem('ninetm_session', JSON.stringify(sessionData));
+                    addMessage('success', `Welcome, ${result.name}! (${result.position})`);
+                    showLanguageAndMenu();
+                } else {
+                    addMessage('error', result.error || 'Authentication failed. Please check your credentials.');
+                }
+            };
+
+            const handleLogout = () => {
+                setSession(null);
+                setMessages([]);
+                setCurrentFlow(null);
+                setFlowState({});
+                sessionStorage.removeItem('ninetm_session');
+            };
+
+            const handleLanguageSelect = (lang) => {
+                setFlowState({ ...flowState, lang });
+                addMessage('user', `Language: ${LANGUAGES[lang].name}`);
+                addMessage('agent', 'What would you like to do?');
+                setCurrentFlow('action_menu');
+            };
+
+            const handleActionSelect = async (action) => {
+                addMessage('user', `Action: ${ACTIONS.find(a => a.id === action)?.label}`);
+                setCurrentFlow(action);
+
+                switch(action) {
+                    case 'submit':
+                        await startSubmitFlow();
+                        break;
+                    case 'dashboard':
+                        await showDashboard();
+                        break;
+                    case 'monthly':
+                        await showMonthlySummary();
+                        break;
+                    case 'leaderboard':
+                        await showLeaderboard();
+                        break;
+                    case 'profile':
+                        await showProfileCard();
+                        break;
+                    default:
+                        addMessage('system', 'Feature coming soon!');
+                        setCurrentFlow('action_menu');
+                }
+            };
+
+            const startSubmitFlow = async () => {
+                setLoading(true);
+                addMessage('agent', 'Fetching your questions...');
+                
+                const result = await callAPI('getQuestionBatches', {
+                    poppo_id: session.poppo_id,
+                    password: session.password,
+                    lang: flowState.lang || 'en',
+                    batchSize: 4
+                });
+                
+                setLoading(false);
+
+                if (result.ok && result.batches) {
+                    setFlowState({
+                        ...flowState,
+                        batches: result.batches,
+                        currentBatchIndex: 0,
+                        partialPayload: {}
+                    });
+                    showCurrentBatch(result.batches[0]);
+                } else {
+                    addMessage('error', result.error || 'Failed to fetch questions');
+                    setCurrentFlow('action_menu');
+                }
+            };
+
+            const showCurrentBatch = (batch) => {
+                addMessage('agent', 'Please answer the following questions:');
+                
+                const batchDisplay = batch.map(q => {
+                    let display = `${q.letter}. ${q.label}`;
+                    if (q.type === 'single' || q.type === 'multi') {
+                        display += '\n' + q.options.map(opt => `  ${opt.num}. ${opt.val}`).join('\n');
+                        if (q.type === 'multi') display += '\n  (Multi-select: use + to combine, e.g., 1+3)';
+                    } else if (q.type === 'number') {
+                        display += '\n  (Enter a number)';
+                    } else if (q.type === 'text') {
+                        display += '\n  (Enter text)';
+                    }
+                    return display;
+                }).join('\n\n');
+
+                addMessage('agent', batchDisplay);
+                addMessage('system', 'Reply format: A2, B1, C: 1200, E1+3');
+            };
+
+            const handleBatchAnswer = async (answers) => {
+                addMessage('user', answers);
+                setLoading(true);
+
+                const batch = flowState.batches[flowState.currentBatchIndex];
+                const result = await callAPI('decodeAnswers', {
+                    poppo_id: session.poppo_id,
+                    password: session.password,
+                    answers,
+                    batch
+                });
+
+                setLoading(false);
+
+                if (result.ok && result.payload) {
+                    const newPayload = { ...flowState.partialPayload, ...result.payload };
+                    addMessage('success', '✓ Answers parsed successfully');
+
+                    const nextIndex = flowState.currentBatchIndex + 1;
+                    if (nextIndex < flowState.batches.length) {
+                        setFlowState({
+                            ...flowState,
+                            currentBatchIndex: nextIndex,
+                            partialPayload: newPayload
+                        });
+                        showCurrentBatch(flowState.batches[nextIndex]);
+                    } else {
+                        // All batches done, submit
+                        await submitReport(newPayload);
+                    }
+                } else {
+                    if (result.errors && result.errors.length > 0) {
+                        addMessage('error', `Please fix these answers: ${result.errors.join(', ')}`);
+                        showCurrentBatch(batch);
+                    } else {
+                        addMessage('error', result.error || 'Failed to parse answers');
+                    }
+                }
+            };
+
+            const submitReport = async (payload) => {
+                setLoading(true);
+                addMessage('agent', 'Submitting your report...');
+
+                const result = await callAPI('submit', {
+                    poppo_id: session.poppo_id,
+                    password: session.password,
+                    lang: flowState.lang || 'en',
+                    payload
+                });
+
+                setLoading(false);
+
+                if (result.ok && result.submission_id) {
+                    addMessage('success', `✓ Report submitted!\n\nSubmission ID: ${result.submission_id}\nQuality Score: ${result.quality_score}/100\n\nFeedback: ${result.feedback}`);
+                    
+                    // Suggest tasks
+                    const tasksResult = await callAPI('suggestTasks', {
+                        poppo_id: session.poppo_id,
+                        password: session.password,
+                        payload: { ...payload, submission_id: result.submission_id }
+                    });
+
+                    if (tasksResult.ok && tasksResult.created > 0) {
+                        addMessage('system', `${tasksResult.created} task(s) created for follow-up`);
+                    }
+
+                    setCurrentFlow('action_menu');
+                    setFlowState({ lang: flowState.lang });
+                } else {
+                    addMessage('error', result.error || 'Failed to submit report');
+                    setCurrentFlow('action_menu');
+                }
+            };
+
+            const showDashboard = async () => {
+                setLoading(true);
+                const result = await callAPI('getDashboard', {
+                    poppo_id: session.poppo_id,
+                    password: session.password,
+                    lang: flowState.lang || 'en'
+                });
+                setLoading(false);
+
+                if (result.ok !== false) {
+                    const content = JSON.stringify(result, null, 2);
+                    addMessage('agent', `Your Dashboard:\n\n${content}`);
+                } else {
+                    addMessage('error', result.error || 'Failed to load dashboard');
+                }
+                setCurrentFlow('action_menu');
+            };
+
+            const showMonthlySummary = async () => {
+                setLoading(true);
+                const result = await callAPI('getMonthlySummary', {
+                    poppo_id: session.poppo_id,
+                    password: session.password
+                });
+                setLoading(false);
+
+                if (result.ok !== false) {
+                    const content = JSON.stringify(result, null, 2);
+                    addMessage('agent', `Monthly Summary:\n\n${content}`);
+                } else {
+                    addMessage('error', result.error || 'Failed to load monthly summary');
+                }
+                setCurrentFlow('action_menu');
+            };
+
+            const showLeaderboard = async () => {
+                setLoading(true);
+                const result = await callAPI('getLeaderboard', {
+                    poppo_id: session.poppo_id,
+                    password: session.password
+                });
+                setLoading(false);
+
+                if (result.ok !== false) {
+                    const content = JSON.stringify(result, null, 2);
+                    addMessage('agent', `Leaderboard:\n\n${content}`);
+                } else {
+                    addMessage('error', result.error || 'Failed to load leaderboard');
+                }
+                setCurrentFlow('action_menu');
+            };
+
+            const showProfileCard = async () => {
+                setLoading(true);
+                const result = await callAPI('getProfileCard', {
+                    poppo_id: session.poppo_id,
+                    password: session.password
+                });
+                setLoading(false);
+
+                if (result.ok !== false) {
+                    const content = JSON.stringify(result, null, 2);
+                    addMessage('agent', `Your Profile:\n\n${content}`);
+                } else {
+                    addMessage('error', result.error || 'Failed to load profile');
+                }
+                setCurrentFlow('action_menu');
+            };
+
+            if (!session) {
+                return <LoginScreen onLogin={handleLogin} loading={loading} />;
+            }
+
+            return (
+                <div className="card">
+                    <div className="header">
+                        <h1>NineTM Progress Agent</h1>
+                        <p>{session.name} • {session.position}</p>
+                    </div>
+                    
+                    <div className="content">
+                        {messages.map((msg, idx) => (
+                            <div key={idx} className={`message ${msg.type}`}>
+                                {msg.content}
+                            </div>
+                        ))}
+                        
+                        {loading && (
+                            <div className="loading">
+                                <span className="spinner"></span> Processing...
+                            </div>
+                        )}
+
+                        {!loading && currentFlow === 'menu' && (
+                            <LanguageSelector onSelect={handleLanguageSelect} />
+                        )}
+
+                        {!loading && currentFlow === 'action_menu' && (
+                            <ActionMenu actions={ACTIONS} onSelect={handleActionSelect} />
+                        )}
+
+                        {!loading && currentFlow === 'submit' && flowState.currentBatchIndex !== undefined && (
+                            <AnswerInput onSubmit={handleBatchAnswer} />
+                        )}
+                    </div>
+
+                    <div style={{padding: '1rem', borderTop: '1px solid #e5e7eb'}}>
+                        <button className="btn btn-secondary" onClick={handleLogout}>
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Login Component
+        function LoginScreen({ onLogin, loading }) {
+            const [poppoId, setPoppoId] = useState('');
+            const [password, setPassword] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (poppoId && password) {
+                    onLogin(poppoId, password);
+                }
+            };
+
+            return (
+                <div className="card">
+                    <div className="header">
+                        <h1>NineTM Progress Agent</h1>
+                        <p>Login to continue</p>
+                    </div>
+                    
+                    <div className="content">
+                        <form onSubmit={handleSubmit}>
+                            <div className="input-group">
+                                <label>Poppo ID</label>
+                                <input
+                                    type="text"
+                                    placeholder="U12345"
+                                    value={poppoId}
+                                    onChange={(e) => setPoppoId(e.target.value)}
+                                    disabled={loading}
+                                />
+                                
+                                <label>Password</label>
+                                <input
+                                    type="password"
+                                    placeholder="Enter your password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    disabled={loading}
+                                />
+                                
+                                <button 
+                                    type="submit" 
+                                    className="btn btn-primary"
+                                    disabled={loading || !poppoId || !password}
+                                >
+                                    {loading ? 'Authenticating...' : 'Login'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        // Language Selector
+        function LanguageSelector({ onSelect }) {
+            return (
+                <div className="menu-grid">
+                    {Object.entries(LANGUAGES).map(([code, lang]) => (
+                        <button
+                            key={code}
+                            className="menu-btn"
+                            onClick={() => onSelect(code)}
+                        >
+                            <span className="emoji">{lang.emoji}</span>
+                            <span className="label">{lang.name}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+        }
+
+        // Action Menu
+        function ActionMenu({ actions, onSelect }) {
+            return (
+                <div className="menu-grid">
+                    {actions.map(action => (
+                        <button
+                            key={action.id}
+                            className="menu-btn"
+                            onClick={() => onSelect(action.id)}
+                        >
+                            <span className="emoji">{action.emoji}</span>
+                            <span className="label">{action.label}</span>
+                        </button>
+                    ))}
+                </div>
+            );
+        }
+
+        // Answer Input
+        function AnswerInput({ onSubmit }) {
+            const [answer, setAnswer] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (answer.trim()) {
+                    onSubmit(answer.trim());
+                    setAnswer('');
+                }
+            };
+
+            return (
+                <form onSubmit={handleSubmit}>
+                    <div className="input-group">
+                        <label>Your Answers</label>
+                        <input
+                            type="text"
+                            placeholder="A2, B1, C: 1200, E1+3"
+                            value={answer}
+                            onChange={(e) => setAnswer(e.target.value)}
+                            autoFocus
+                        />
+                        <button type="submit" className="btn btn-primary">
+                            Submit Answers
+                        </button>
+                    </div>
+                </form>
+            );
+        }
+
+        // Render App
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
